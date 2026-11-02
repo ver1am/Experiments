@@ -129,25 +129,90 @@ char checkforking(char pos) {
         if (getteam(fig) != team && lowletter(fig) == 'k') return 1;
     }
     if (figure == 'r') {
-        // Row
-        for (char i = 0;(pos+i) / 8 == pos / 8;i++) { 
-            char f = GETFIGURE(pos+i);
-            if (f == '.') continue;
-            if (getteam(f) != team && lowletter(f) == 'k') return 1;
-            break;
+        char offset = 0;
+        for (char j = 0;j<4;j++) {
+            if (j == 0) offset = 1;
+            else if (j == 1) offset = -1;
+            else if (j == 2) offset = 8;
+            else if (j == 3) offset = -8;
+
+            for (
+                char i = 0;
+                (pos+i) / 8 == pos / 8 || ((j == 2 || j == 3) && (pos+i<64 || pos+i>=0));
+                i += offset
+            )
+            {
+                char f = GETFIGURE(pos+i);
+                // printf("Offset:%d | Figure:%c | Pos:%d\n",offset,f,pos+i);
+                if (f == '.') continue;
+                if (getteam(f) != team && lowletter(f) == 'k') return 1;
+                if (getteam(f) == team && f == figure) continue;
+                break;
+            }
         }
-        for (char i = 0;(pos+i) / 8 == pos / 8;i--) { 
-            char f = GETFIGURE(pos+i);
-            if (f == '.') continue;
-            if (getteam(f) != team && lowletter(f) == 'k') return 1;
-            break;
-        }
-        // Collumn
     }
+    if (figure == 'n') {
+        char x = 0;
+        char y = 0;
+
+        for (char j = -2;j<=2;j+=4) {
+            if (j == 0) x = j; else y = j;
+
+            for (char i = -1;i<=1;i+=2) {
+                if (j == 0) y = i; else x = i;
+
+                char xy = XY(x,y);
+
+                if (pos+xy<64 && 0<=pos+xy) {
+                    char f = GETFIGURE(pos+xy);
+                    // printf("XY:%d | Figure:%c | Pos:%d\n",xy,f,pos+xy);
+                    if (f == '.') continue;
+                    if (getteam(f) != team && lowletter(f) == 'k') return 1;
+                    if (getteam(f) == team && f == figure) continue;
+                    break;
+                }
+            }
+        }
+    }
+    if (figure == 'q') {
+        for (char i = 0;i<4;i++) {
+            char minusx = i % 2 ? 1 : -1;
+            char minusy = i / 2 ? 1 : -1;
+
+            // printf("Iteration: %u, minusx: %d, minusy: %d\n",i,minusx,minusy);
+            for (char j = 1;pos+XY(j*minusx,j*minusy) < 64;j++) {
+                char fig = GETFIGURE(pos+XY(j*minusx,j*minusy));
+                if (fig == '.') continue;                                         // If empty
+                if (getteam(fig) != team && lowletter(fig) == 'k') return 1;      // If opposite team king
+                break;                                                            // If figure but not king 
+            }
+        }
+
+        char offset = 0;
+        for (char j = 0;j<4;j++) {
+            if (j == 0) offset = 1;
+            else if (j == 1) offset = -1;
+            else if (j == 2) offset = 8;
+            else if (j == 3) offset = -8;
+
+            for (
+                char i = 0;
+                (pos+i) / 8 == pos / 8 || ((j == 2 || j == 3) && (pos+i<64 || pos+i>=0));
+                i += offset
+            )
+            {
+                char f = GETFIGURE(pos+i);
+                // printf("Offset:%d | Figure:%c | Pos:%d\n",offset,f,pos+i);
+                if (f == '.') continue;
+                if (getteam(f) != team && lowletter(f) == 'k') return 1;
+                if (getteam(f) == team && f == figure) continue;
+                break;
+            }
+        }
+    }    
     return 0;
 }
 
-// TODO Не будет ли на пути фигур, сделать функцию полного кругозора доски для проверки шаха и не открывает ли ход шах королю
 bool canmovefigure(char frompos,char topos) {
     char figure    = GETFIGURE(frompos);
     char tofig     = GETFIGURE(topos);
