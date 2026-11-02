@@ -129,9 +129,20 @@ char checkforking(char pos) {
         if (getteam(fig) != team && lowletter(fig) == 'k') return 1;
     }
     if (figure == 'r') {
-        for (char i = 0;) {
-            XY()
+        // Row
+        for (char i = 0;(pos+i) / 8 == pos / 8;i++) { 
+            char f = GETFIGURE(pos+i);
+            if (f == '.') continue;
+            if (getteam(f) != team && lowletter(f) == 'k') return 1;
+            break;
         }
+        for (char i = 0;(pos+i) / 8 == pos / 8;i--) { 
+            char f = GETFIGURE(pos+i);
+            if (f == '.') continue;
+            if (getteam(f) != team && lowletter(f) == 'k') return 1;
+            break;
+        }
+        // Collumn
     }
     return 0;
 }
