@@ -128,6 +128,11 @@ char checkforking(char pos) {
         fig      = GETFIGURE(pos+XY(1,team));
         if (getteam(fig) != team && lowletter(fig) == 'k') return 1;
     }
+    if (figure == 'r') {
+        for (char i = 0;) {
+            XY()
+        }
+    }
     return 0;
 }
 
