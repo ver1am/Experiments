@@ -213,17 +213,17 @@ char checkforking(char pos) {
     return 0;
 }
 
-// For doublemoves pawns
-// After every move of two sides needed to call
-void cleanmovesforempty() {
-    for (char i = 0;i<64;i++) {
-        if (GETFIGURE(i) == '.') board[i] = '.';
-    }
-}
+typedef struct {
+    char frompos;
+    char topos;
+} MOVE_T;
 
 // Only checking, possible move or not
-// For pawns sets to skippedpos flag moved
-bool canmovefigure(char frompos,char topos) {
+// For pawns NEEDED lastmove for hit in doublemove
+bool canmovefigure(MOVE_T move,MOVE_T lastmove) {
+    char frompos   = move.frompos;
+    char topos     = move.topos;
+
     char figure    = GETFIGURE(frompos);
     char tofig     = GETFIGURE(topos);
     char moved     = board[frompos] & 0b10000000;
@@ -232,6 +232,11 @@ bool canmovefigure(char frompos,char topos) {
     char delta_abs = abs(delta);
     figure         = lowletter(figure);
 
+    char mvdfigure = GETFIGURE(lastmove.topos);
+    char mvdteam   = getteam(mvdfigure);
+    mvdfigure      = lowletter(mvdfigure);
+
+    if (team == mvdteam) return false;
     if (team == 0) return false;
 
     printf("Delta: %d | Team: %d | Moved: %d\n",delta,team,moved);
@@ -250,7 +255,6 @@ bool canmovefigure(char frompos,char topos) {
                     if (delta_abs == 16 && !moved) {
                         char skippedpos = frompos+(delta/2);
                         if (GETFIGURE(skippedpos) == '.') {
-                            board[skippedpos] |=  0b10000000;
                             return true;
                         }
                     }
@@ -262,7 +266,11 @@ bool canmovefigure(char frompos,char topos) {
                         return true;
                     }
                 } else { // В проход пешки
-                    if (moved) return true;
+                    char mvddelta     = lastmove.topos - lastmove.frompos;
+                    char mvddelta_abs = abs(mvddelta);
+                    if (mvdfigure == 'p' && mvddelta_abs == 16) {
+                        return true;
+                    }
                 }
             }
 
