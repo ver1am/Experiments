@@ -213,6 +213,16 @@ char checkforking(char pos) {
     return 0;
 }
 
+// For doublemoves pawns
+// After every move of two sides needed to call
+void cleanmovesforempty() {
+    for (char i = 0;i<64;i++) {
+        if (GETFIGURE(i) == '.') board[i] = '.';
+    }
+}
+
+// Only checking, possible move or not
+// For pawns sets to skippedpos flag moved
 bool canmovefigure(char frompos,char topos) {
     char figure    = GETFIGURE(frompos);
     char tofig     = GETFIGURE(topos);
@@ -237,7 +247,13 @@ bool canmovefigure(char frompos,char topos) {
             //   P
             if (delta_abs == 8 || delta_abs == 16) {
                 if (tofig == '.') {
-                    if (delta_abs == 16 && !moved) return true;
+                    if (delta_abs == 16 && !moved) {
+                        char skippedpos = frompos+(delta/2);
+                        if (GETFIGURE(skippedpos) == '.') {
+                            board[skippedpos] |=  0b10000000;
+                            return true;
+                        }
+                    }
                     else if (delta_abs == 8) return true;
                 }
             } else {
@@ -245,6 +261,8 @@ bool canmovefigure(char frompos,char topos) {
                     if (getteam(tofig) != team) {
                         return true;
                     }
+                } else { // В проход пешки
+                    if (moved) return true;
                 }
             }
 
