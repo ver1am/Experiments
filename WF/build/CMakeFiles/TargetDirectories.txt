@@ -1,0 +1,3 @@
+C:/Users/user/Desktop/WF/build/CMakeFiles/my_app.dir
+C:/Users/user/Desktop/WF/build/CMakeFiles/edit_cache.dir
+C:/Users/user/Desktop/WF/build/CMakeFiles/rebuild_cache.dir
